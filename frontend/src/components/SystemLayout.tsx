@@ -2,10 +2,10 @@ import React, { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Layout, Menu, Button, theme, Avatar, Badge, Input, Space, Divider, Drawer, Grid } from 'antd'
 import { 
-  MenuUnfoldOutlined, MenuFoldOutlined, 
-  BellOutlined, UserOutlined, SearchOutlined, 
-  LogoutOutlined, HomeOutlined 
-} from '@ant-design/icons'
+  Menu as MenuIcon, ChevronLeft, 
+  Bell, User, Search, 
+  LogOut, Home 
+} from 'lucide-react'
 
 const { Header, Sider, Content } = Layout
 const { useBreakpoint } = Grid
@@ -71,7 +71,7 @@ const SystemLayout: React.FC<SystemLayoutProps> = ({ children, title, role, icon
         items={[
           {
             key: '/',
-            icon: <HomeOutlined style={{ fontSize: 18 }} />,
+            icon: <Home size={18} />,
             label: 'Portal Home',
             style: { borderRadius: 10, marginBottom: 8 },
             onClick: () => navigate('/')
@@ -96,7 +96,7 @@ const SystemLayout: React.FC<SystemLayoutProps> = ({ children, title, role, icon
             type="text" 
             danger 
             block 
-            icon={<LogoutOutlined />} 
+            icon={<LogOut size={18} />} 
             onClick={onLogout}
             style={{ 
                 height: 48, 
@@ -179,7 +179,7 @@ const SystemLayout: React.FC<SystemLayoutProps> = ({ children, title, role, icon
           <Space size="large">
             <Button
                 type="text"
-                icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+                icon={collapsed ? <MenuIcon size={20} /> : <ChevronLeft size={20} />}
                 onClick={() => !screens.lg ? setMobileDrawer(true) : setCollapsed(!collapsed)}
                 style={{ 
                     fontSize: '18px', 
@@ -194,7 +194,7 @@ const SystemLayout: React.FC<SystemLayoutProps> = ({ children, title, role, icon
             />
             {screens.md && (
                 <Input 
-                    prefix={<SearchOutlined style={{ color: '#94a3b8' }} />} 
+                    prefix={<Search size={18} style={{ color: '#94a3b8' }} />} 
                     placeholder="Search anything..." 
                     variant="borderless"
                     style={{ 
@@ -211,7 +211,7 @@ const SystemLayout: React.FC<SystemLayoutProps> = ({ children, title, role, icon
           <Space size={screens.md ? "large" : "middle"}>
             <Badge count={3} size="small" color={color}>
                <div style={{ padding: 10, borderRadius: 10, cursor: 'pointer', display: 'flex', background: '#f1f5f9' }}>
-                  <BellOutlined style={{ fontSize: 20, color: '#64748b' }} />
+                  <Bell size={20} style={{ color: '#64748b' }} />
                </div>
             </Badge>
             
@@ -227,11 +227,14 @@ const SystemLayout: React.FC<SystemLayoutProps> = ({ children, title, role, icon
                <Avatar 
                 shape="circle" 
                 size={screens.md ? 44 : 36}
-                icon={<UserOutlined />} 
+                icon={<User size={20} />} 
                 style={{ 
                     background: color, 
                     boxShadow: `0 4px 12px ${color}44`,
-                    border: '2px solid white'
+                    border: '2px solid white',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
                 }} 
                />
             </Space>

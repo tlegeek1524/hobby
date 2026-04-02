@@ -3,10 +3,8 @@ import { Link } from 'react-router-dom'
 import { Button, Card, Row, Col, Typography, Space, Tag } from 'antd'
 import { motion, AnimatePresence } from 'framer-motion'
 import { 
-  BarChartOutlined, AuditOutlined, 
-  UserOutlined, ArrowRightOutlined,
-  LogoutOutlined
-} from '@ant-design/icons'
+  BarChart3, Briefcase, User, ArrowRight, LogOut, Terminal
+} from 'lucide-react'
 
 // ── IMPORT LOGO FROM SRC/ASSETS ──
 import horpayLogo from '../../assets/image.png'
@@ -109,9 +107,10 @@ const Portal: React.FC<PortalProps> = ({ onLogout }) => {
 
   // Filter menu items based on role
   const menuItems = [
-    { key: 'owner', to: '/owner', icon: <BarChartOutlined />, title: 'เจ้าของหอพัก', desc: 'แดชบอร์ดจัดการภาพรวม รายงานการเงิน และยูนิตห้องพัก' },
-    { key: 'staff', to: '/staff', icon: <AuditOutlined />, title: 'พนักงาน', desc: 'จัดการงานแจ้งซ่อม บันทึกมิเตอร์ และงานประจำวัน' },
-    { key: 'member', to: '/member', icon: <UserOutlined />, title: 'ลูกบ้าน', desc: 'ชำระค่าห้อง แจ้งปัญหาการเข้าพัก และรับข่าวสาร' }
+    { key: 'owner', to: '/owner', icon: <BarChart3 size={42} />, title: 'เจ้าของหอพัก', desc: 'แดชบอร์ดจัดการภาพรวม รายงานการเงิน และยูนิตห้องพัก' },
+    { key: 'staff', to: '/staff', icon: <Briefcase size={42} />, title: 'พนักงาน', desc: 'จัดการงานแจ้งซ่อม บันทึกมิเตอร์ และงานประจำวัน' },
+    { key: 'member', to: '/member', icon: <User size={42} />, title: 'ลูกบ้าน', desc: 'ชำระค่าห้อง แจ้งปัญหาการเข้าพัก และรับข่าวสาร' },
+    { key: 'dev', to: '/dev', icon: <Terminal size={42} />, title: 'Developer Console', desc: 'เข้าสู่พอร์ทัลควบคุมระบบ และตรวจสอบ Log ทั้งหมด' }
   ].filter(item => item.key === user.role)
 
   return (
@@ -132,9 +131,9 @@ const Portal: React.FC<PortalProps> = ({ onLogout }) => {
             <Button 
                 type="text" 
                 danger 
-                icon={<LogoutOutlined />} 
+                icon={<LogOut size={18} />} 
                 onClick={onLogout}
-                style={{ position: 'absolute', top: 32, right: 32, zIndex: 10, fontWeight: 700 }}
+                style={{ position: 'absolute', top: 32, right: 32, zIndex: 10, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}
             >
                 ออกจากระบบ
             </Button>
@@ -165,12 +164,19 @@ const Portal: React.FC<PortalProps> = ({ onLogout }) => {
                         >
                             <Link to={item.to} style={{ textDecoration: 'none' }}>
                                 <Card hoverable bordered={false} style={{ borderRadius: 32, textAlign: 'center', padding: '32px 32px', boxShadow: '0 12px 30px rgba(0,0,0,0.05)', border: '1px solid rgba(0,0,0,0.02)' }}>
-                                    <div style={{ background: 'linear-gradient(135deg, #eff6ff, #dbeafe)', width: 96, height: 96, borderRadius: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 32px auto', color: '#2563eb' }}>
-                                        {React.cloneElement(item.icon as React.ReactElement, { style: { fontSize: 42 } })}
+                                    <div style={{ 
+                                        background: item.key === 'dev' ? 'linear-gradient(135deg, #eef2ff, #e0e7ff)' : 'linear-gradient(135deg, #eff6ff, #dbeafe)', 
+                                        width: 96, height: 96, borderRadius: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 32px auto', 
+                                        color: item.key === 'dev' ? '#6366f1' : '#2563eb' 
+                                    }}>
+                                        {item.icon}
                                     </div>
                                     <Title level={3} style={{ fontWeight: 800, fontSize: '1.6rem' }}>{item.title}</Title>
                                     <Paragraph type="secondary" style={{ minHeight: 52, fontSize: '1rem', opacity: 0.8 }}>{item.desc}</Paragraph>
-                                    <Button type="primary" block size="large" icon={<ArrowRightOutlined />} style={{ marginTop: 24, height: 56, borderRadius: 18, fontWeight: 700, fontSize: '1.1rem' }}>เริ่มต้นใช้งาน</Button>
+                                    <Button type="primary" block size="large" icon={<ArrowRight size={20} />} style={{ 
+                                        marginTop: 24, height: 56, borderRadius: 18, fontWeight: 700, fontSize: '1.1rem',
+                                        background: item.key === 'dev' ? '#6366f1' : '#2563eb'
+                                    }}>เริ่มต้นใช้งาน</Button>
                                 </Card>
                             </Link>
                         </motion.div>
@@ -180,7 +186,9 @@ const Portal: React.FC<PortalProps> = ({ onLogout }) => {
 
             <footer style={{ marginTop: 100, textAlign: 'center', zIndex: 1 }}>
                 <Space direction="vertical" size="small">
-                    <Tag color="blue" bordered={false} style={{ padding: '10px 28px', borderRadius: 24, fontWeight: 900, fontSize: 14 }}>HORPAY ENTERPRISE</Tag>
+                    <Tag color={user.role === 'dev' ? 'purple' : 'blue'} bordered={false} style={{ padding: '10px 28px', borderRadius: 24, fontWeight: 900, fontSize: 14 }}>
+                        {user.role === 'dev' ? 'HORPAY DEV CHANNEL' : 'HORPAY ENTERPRISE'}
+                    </Tag>
                     <Text type="secondary" style={{ fontSize: 15, opacity: 0.5, fontWeight: 500 }}>Defining the future of property technology</Text>
                 </Space>
             </footer>

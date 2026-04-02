@@ -26,6 +26,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
       if (username === 'owner' && password === '1234') role = 'owner'
       else if (username === 'staff' && password === '1234') role = 'staff'
       else if (username === 'member' && password === '1234') role = 'member'
+      else if (username === 'dev' && password === '1234') role = 'dev'
 
       if (role) {
         const userData = { username, role }
