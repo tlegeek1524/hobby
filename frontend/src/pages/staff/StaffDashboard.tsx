@@ -8,45 +8,45 @@ const { Title, Text } = Typography
 
 const StaffDashboard: React.FC = () => {
   const stats = [
-    { title: 'งานคงค้าง', value: 25, color: '#0891b2', icon: <HistoryOutlined /> },
-    { title: 'เสร็จสิ้นวันนี้', value: 12, color: '#16a34a', icon: <CheckCircleOutlined /> },
-    { title: 'แจ้งใหม่ (New)', value: 3, color: '#f59e0b', icon: <ThunderboltOutlined /> },
+    { title: 'งานค้าง', value: 25, color: '#0891b2', icon: <HistoryOutlined /> },
+    { title: 'เสร็จแล้ว', value: 12, color: '#10b981', icon: <CheckCircleOutlined /> },
+    { title: 'เพิ่งแจ้ง', value: 3, color: '#f59e0b', icon: <ThunderboltOutlined /> },
   ]
 
   const liveTasks = [
-    { key: '1', task: 'แจ้งซ่อมแอร์ห้อง 201', time: '10:30', priority: 'High', user: 'คุณวิไลลักษณ์' },
-    { key: '2', task: 'น้ำรั่วซึมห้อง 105 (ห้องน้ำ)', time: '11:15', priority: 'Normal', user: 'คุณสมชาย' },
-    { key: '3', task: 'กุญแจห้อง 402 ชำรุด', time: '12:00', priority: 'Low', user: 'คุณกิตติพงษ์' },
+    { key: '1', task: 'แอร์ไม่เย็นห้อง 201', time: '10:30', priority: 'เร่งด่วน', user: 'คุณวิไลลักษณ์' },
+    { key: '2', task: 'น้ำซึมห้องน้ำ 105', time: '11:15', priority: 'ปกติ', user: 'คุณสมชาย' },
+    { key: '3', task: 'กุญแจ 402 ติดขัด', time: '12:00', priority: 'ปกติ', user: 'คุณกิตติพงษ์' },
   ]
 
   return (
-    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
       <div>
-         <Title level={2} style={{ margin: 0 }}>ศูนย์ฝ่ายปฏิบัติการ (Operations Hub)</Title>
-         <Text type="secondary">จัดการงานแจ้งซ่อม บันทึกมิเตอร์ และการดูแลความเรียบร้อยของอาคาร</Text>
+         <Title level={2} style={{ margin: 0, fontWeight: 800 }}>รายการงานวันนี้</Title>
+         <Text type="secondary" style={{ fontSize: 16 }}>ตรวจสอบงานซ่อมและสถานะหอพักล่าสุด</Text>
       </div>
 
-      {/* STATS */}
+      {/* สรุปงาน (กล่องใหญ่ อ่านง่าย) */}
       <Row gutter={[24, 24]}>
         {stats.map((s, idx) => (
            <Col xs={24} md={8} key={idx}>
-              <Card bordered={false} style={{ borderRadius: 12 }}>
+              <Card variant="borderless" style={{ borderRadius: 24, border: '1px solid #f1f5f9' }}>
                  <Statistic 
-                    title={s.title} 
+                    title={<Text strong style={{ fontSize: 16, color: '#64748b' }}>{s.title}</Text>} 
                     value={s.value} 
                     prefix={s.icon} 
-                    valueStyle={{ fontWeight: 800, color: s.color }} 
+                    styles={{ content: { fontWeight: 900, color: s.color, fontSize: 36 } }} 
                  />
               </Card>
            </Col>
         ))}
       </Row>
 
-      {/* LIVE TASKS */}
+      {/* งานที่ต้องทำ (รายการสะอาดตา) */}
       <Card 
-        title={<Space><ToolOutlined /> รายการงานรอการดำเนินการ (Live Jobs)</Space>}
-        bordered={false}
-        style={{ borderRadius: 12 }}
+        title={<Title level={4} style={{ margin: 0 }}>งานแจ้งซ่อมรอการดำเนินการ</Title>}
+        variant="borderless"
+        style={{ borderRadius: 24, border: '1px solid #f1f5f9' }}
       >
         <List
             itemLayout="horizontal"
@@ -54,15 +54,26 @@ const StaffDashboard: React.FC = () => {
             renderItem={(item) => (
               <List.Item
                 actions={[
-                    <Button key="accept" type="primary" size="small" icon={<PlayCircleOutlined />}>รับงาน</Button>, 
-                    <Button key="view" size="small">ดูรูปหน้างาน</Button>
+                    <Button key="accept" type="primary" size="large" icon={<PlayCircleOutlined />} style={{ borderRadius: 12, height: 48, fontWeight: 700 }}>กดรับงานนี้</Button>, 
+                    <Button key="view" size="large" style={{ borderRadius: 12, height: 48 }}>ดูรายละเอียด</Button>
                 ]}
-                style={{ background: '#f8fafc', padding: '16px 20px', borderRadius: 16, marginBottom: 12, border: 'none' }}
+                style={{ 
+                  background: '#f8fafc', 
+                  padding: '24px', 
+                  borderRadius: 20, 
+                  marginBottom: 16, 
+                  border: '1px solid #f1f5f9',
+                }}
               >
                 <List.Item.Meta
-                  avatar={<Avatar icon={<ToolOutlined />} style={{ background: '#2563eb' }} />}
-                  title={<Space><Text strong>{item.task}</Text><Tag color={item.priority === 'High' ? 'red' : 'blue'}>{item.priority}</Tag></Space>}
-                  description={<Text type="secondary">ผู้แจ้ง: {item.user} • เวลาที่แจ้ง: {item.time} น.</Text>}
+                  avatar={<Avatar icon={<ToolOutlined />} style={{ background: '#1e40af', width: 50, height: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }} />}
+                  title={
+                    <Space style={{ marginBottom: 4 }}>
+                       <Text strong style={{ fontSize: 18, color: '#1e293b' }}>{item.task}</Text>
+                       <Tag color={item.priority === 'เร่งด่วน' ? 'error' : 'blue'} variant="filled" style={{ borderRadius: 8, padding: '2px 10px' }}>{item.priority}</Tag>
+                    </Space>
+                  }
+                  description={<Text type="secondary" style={{ fontSize: 15 }}>ผู้แจ้ง: {item.user} • แจ้งเมื่อ: {item.time} น.</Text>}
                 />
               </List.Item>
             )}

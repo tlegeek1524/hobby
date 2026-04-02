@@ -42,9 +42,9 @@ const MemberBilling = () => {
       />
 
       <Card 
-        title={<Space><CreditCardOutlined /> ใบสรุปค่าใช้จ่าย: {currentInvoice.month}</Space>} 
-        extra={<Tag color="orange">Pending Payment</Tag>}
-        bordered={false}
+        title={<Space orientation="horizontal"><CreditCardOutlined /> ใบสรุปค่าใช้จ่าย: {currentInvoice.month}</Space>} 
+        extra={<Tag color="orange" variant="filled">Pending Payment</Tag>}
+        variant="borderless"
         style={{ borderRadius: 20 }}
       >
         <Table 
@@ -68,7 +68,7 @@ const MemberBilling = () => {
 
         <Row gutter={[48, 24]} align="middle">
           <Col xs={24} md={10} style={{ textAlign: 'center' }}>
-             <Space direction="vertical" align="center" style={{ width: '100%' }}>
+             <Space orientation="vertical" align="center" style={{ width: '100%' }}>
                 <Text strong>Scan PromptPay</Text>
                 <div style={{ padding: 12, background: 'white', border: '1px solid #f1f5f9', borderRadius: 16, display: 'inline-block' }}>
                    <QRCode value={`https://promptpay.io/0812345678/${currentInvoice.total}`} size={160} bordered={false} color="#2563eb" />
@@ -78,7 +78,7 @@ const MemberBilling = () => {
           </Col>
           <Col xs={24} md={14}>
              <Title level={5}><BankOutlined /> โอนผ่านบัญชีธนาคาร</Title>
-             <Space direction="vertical" style={{ width: '100%', marginBottom: 24 }}>
+             <Space orientation="vertical" style={{ width: '100%', marginBottom: 24 }}>
                 <div style={{ background: '#f8fafc', padding: '12px 20px', borderRadius: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                    <div>
                       <Text type="secondary" style={{ fontSize: 13 }}>ธนาคารกสิกรไทย (K-Bank)</Text>
@@ -95,7 +95,7 @@ const MemberBilling = () => {
                 </div>
              </Space>
 
-             <Space direction="vertical" style={{ width: '100%', marginTop: 24 }}>
+             <Space orientation="vertical" style={{ width: '100%', marginTop: 24 }}>
                 <Button type="primary" size="large" block icon={<PaperClipOutlined />} style={{ height: 50, borderRadius: 12 }}>
                    ยืนยัน/แจ้งชำระเงิน (อัปโหลดสลิป)
                 </Button>
@@ -107,8 +107,8 @@ const MemberBilling = () => {
         </Row>
       </Card>
 
-      <Card bordered={false} style={{ background: '#f0faff', borderRadius: 20 }}>
-        <Space align="start">
+      <Card variant="borderless" style={{ background: '#f0faff', borderRadius: 20 }}>
+        <Space align="start" orientation="horizontal">
           <CheckCircleOutlined style={{ color: '#2563eb', fontSize: 20, marginTop: 4 }} />
           <div>
             <Text strong style={{ color: '#2563eb' }}>ระบบความปลอดภัยและประมวลผล</Text>

@@ -67,8 +67,8 @@ const RegisterTenant = () => {
   return (
     <div style={{ maxWidth: 800, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24 }}>
       <Card 
-        title={<Space><UserAddOutlined style={{ color: '#2563eb' }} /> ลงทะเบียนลูกบ้านเข้าพักใหม่</Space>}
-        bordered={false}
+        title={<Space orientation="horizontal"><UserAddOutlined style={{ color: '#2563eb' }} /> ลงทะเบียนลูกบ้านเข้าพักใหม่</Space>}
+        variant="borderless"
         style={{ borderRadius: 12 }}
       >
         {success && (

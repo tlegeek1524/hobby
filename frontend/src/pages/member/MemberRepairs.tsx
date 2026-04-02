@@ -67,7 +67,7 @@ const MemberRepairs = () => {
                 แจ้งความประสงค์ซ่อมใหม่
               </Title>
             }
-            bordered={false}
+            variant="borderless"
             style={{ borderRadius: 20 }}
           >
             <Form layout="vertical" initialValues={{ urgency: "Normal" }}>
@@ -134,7 +134,7 @@ const MemberRepairs = () => {
                 ติดตามสถานะงานซ่อม
               </Title>
             }
-            bordered={false}
+            variant="borderless"
             style={{ borderRadius: 20 }}
           >
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -155,12 +155,12 @@ const MemberRepairs = () => {
                       alignItems: "flex-start",
                     }}
                   >
-                    <Space direction="vertical" size={2}>
+                    <Space orientation="vertical" size={2}>
                       <Text strong style={{ fontSize: 16 }}>
                         {r.topic}
                       </Text>
-                      <Space>
-                        <Tag color="geekblue">#{r.category}</Tag>
+                      <Space orientation="horizontal">
+                        <Tag color="geekblue" variant="filled">#{r.category}</Tag>
                         <Text type="secondary" style={{ fontSize: 12 }}>
                           ID: #{r.id}
                         </Text>
@@ -181,7 +181,7 @@ const MemberRepairs = () => {
 
                   <Divider style={{ margin: "12px 0" }} />
 
-                  <Space direction="vertical" style={{ width: "100%" }}>
+                  <Space orientation="vertical" style={{ width: "100%" }}>
                     <div
                       style={{
                         display: "flex",
@@ -192,7 +192,7 @@ const MemberRepairs = () => {
                       <Text type="secondary" style={{ fontSize: 12 }}>
                         <ClockCircleOutlined /> แจ้งเมื่อ: {r.date}
                       </Text>
-                      <Space>
+                      <Space orientation="horizontal">
                         <Button
                           type="link"
                           size="small"

@@ -1,19 +1,25 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { Button, Card, Row, Col, Typography, Space, Tag } from 'antd'
+import { Button, Card, Row, Col, Typography, Avatar, Divider, Grid } from 'antd'
 import { motion, AnimatePresence } from 'framer-motion'
 import { 
-  BarChart3, Briefcase, User, ArrowRight, LogOut, Terminal
+  Briefcase, User, ArrowRight, LogOut, Terminal, ShieldCheck
 } from 'lucide-react'
 
-// ── IMPORT LOGO FROM SRC/ASSETS ──
+// ── IMPORT LOGO ──
 import horpayLogo from '../../assets/image.png'
 
 const { Title, Paragraph, Text } = Typography
+const { useBreakpoint } = Grid
 
-/** 
- * ─── LOADING CUTSCENE (SRC ASSETS VERSION) ───
- */
+interface User { username: string; role: any }
+
+interface PortalProps {
+  onLogout: () => void;
+  onLogin: (u: User) => void; // Add this to tell App.tsx we selected a role
+}
+
+/** ─── LOADING CUTSCENE ─── */
 const LoadingCutscene: React.FC<{ onComplete: () => void }> = ({ onComplete }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const logoImageRef = useRef<HTMLImageElement | null>(null)
@@ -28,7 +34,7 @@ const LoadingCutscene: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
     img.onload = () => { logoImageRef.current = img }
   }, [])
 
-  const paint = useCallback(() => {
+  const paint = useCallback(function paintFn() {
     const canvas = canvasRef.current; if (!canvas) return
     const ctx = canvas.getContext('2d', { alpha: true })!; const dpr = window.devicePixelRatio || 1
     const W = canvas.width / dpr; const H = canvas.height / dpr; const CX = W / 2; const CY = H / 2
@@ -50,29 +56,30 @@ const LoadingCutscene: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
     const now = performance.now(); if (!t0Ref.current) t0Ref.current = now; const elapsed = (now - t0Ref.current) / 1000; ctx.clearRect(0, 0, W, H)
 
     if (phaseRef.current === 'idle') {
-      ctx.fillStyle = "#2563eb"; ctx.fillRect(0, 0, W, H); spinRef.current.a1 += 0.05
+      ctx.fillStyle = "#1e40af"; ctx.fillRect(0, 0, W, H); spinRef.current.a1 += 0.05
       drawSpinner(CX, CY - 40, 70, spinRef.current.a1, 1); drawRealLogo(CX, CY - 40, 90, 1)
-      ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = '900 48px "Inter", sans-serif'; ctx.fillText("HorPay", CX, CY + 80)
-      ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font = '800 12px "Inter", sans-serif'; ctx.letterSpacing = '0.3em' as any
-      ctx.fillText("DORMITORY MANAGEMENT", CX, CY + 108); ctx.restore()
-      if (elapsed > 2.5) { phaseRef.current = 'shrink'; t0Ref.current = null }
+      ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = '900 48px "Inter", "Prompt", sans-serif'; ctx.fillText("HorPay", CX, CY + 80)
+      ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font = '800 12px "Inter", sans-serif'; 
+      (ctx as any).letterSpacing = '0.3em'
+      ctx.fillText("PREPARING YOUR SPACE", CX, CY + 108); ctx.restore()
+      if (elapsed > 1.8) { phaseRef.current = 'shrink'; t0Ref.current = null }
     } else if (phaseRef.current === 'shrink') {
       const p = clamp((now - t0Ref.current!) / 700, 0, 1); const r = lerp(MAX_R, 14, easeIn3(p))
-      ctx.save(); ctx.beginPath(); ctx.arc(CX, CY, r, 0, Math.PI * 2); ctx.fillStyle = "#2563eb"; ctx.fill(); ctx.restore()
+      ctx.save(); ctx.beginPath(); ctx.arc(CX, CY, r, 0, Math.PI * 2); ctx.fillStyle = "#1e40af"; ctx.fill(); ctx.restore()
       if (p >= 1) { phaseRef.current = 'stretch'; t0Ref.current = null }
     } else if (phaseRef.current === 'stretch') {
       const p = clamp((now - t0Ref.current!) / 180, 0, 1); const e = easeOut3(p)
-      ctx.save(); ctx.translate(CX, CY); ctx.fillStyle = "#2563eb"
+      ctx.save(); ctx.translate(CX, CY); ctx.fillStyle = "#1e40af"
       ctx.beginPath(); ctx.ellipse(0, 0, 14 * lerp(1, 1.8, e), 14 * lerp(1, 0.7, e), 0, 0, Math.PI * 2); ctx.fill(); ctx.restore()
       if (p >= 1) { phaseRef.current = 'fall'; t0Ref.current = null }
     } else if (phaseRef.current === 'fall') {
       const p = clamp((now - t0Ref.current!) / 550, 0, 1); const fallE = easeInQ(p); const dropY = lerp(CY, H + 150, fallE)
       const sp = easeOut3(clamp(p * 1.5, 0, 1)); const sx = lerp(1.8, 0.7, sp); const sy = lerp(0.7, 2.2, sp)
-      ctx.save(); ctx.translate(CX, dropY); ctx.fillStyle = "#2563eb"
+      ctx.save(); ctx.translate(CX, dropY); ctx.fillStyle = "#1e40af"
       ctx.beginPath(); ctx.ellipse(0, 0, 14 * sx, 14 * sy, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore()
       if (p >= 1) { onComplete(); return }
     }
-    rafRef.current = requestAnimationFrame(paint)
+    rafRef.current = requestAnimationFrame(paintFn)
   }, [onComplete])
 
   useEffect(() => {
@@ -90,115 +97,83 @@ const LoadingCutscene: React.FC<{ onComplete: () => void }> = ({ onComplete }) =
   return <canvas ref={canvasRef} style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', zIndex: 9999, display: 'block' }} />
 }
 
-interface PortalProps {
-  onLogout: () => void;
-}
-
-const Portal: React.FC<PortalProps> = ({ onLogout }) => {
+const Portal: React.FC<PortalProps> = ({ onLogout, onLogin }) => {
   const [loading, setLoading] = useState(() => !sessionStorage.getItem('horpay_loaded'))
   const [revealed, setRevealed] = useState(() => !!sessionStorage.getItem('horpay_loaded'))
+  const screens = useBreakpoint()
 
-  const user = JSON.parse(localStorage.getItem('horpay_user') || '{"role": "none"}')
+  const user = JSON.parse(localStorage.getItem('horpay_user') || '{"role": "none", "username": "guest"}')
 
   const handleDropletGone = useCallback(() => {
     sessionStorage.setItem('horpay_loaded', 'true'); setLoading(false)
     setTimeout(() => setRevealed(true), 100)
   }, [])
 
-  // Filter menu items based on role
   const menuItems = [
-    { key: 'owner', to: '/owner', icon: <BarChart3 size={42} />, title: 'เจ้าของหอพัก', desc: 'แดชบอร์ดจัดการภาพรวม รายงานการเงิน และยูนิตห้องพัก' },
-    { key: 'staff', to: '/staff', icon: <Briefcase size={42} />, title: 'พนักงาน', desc: 'จัดการงานแจ้งซ่อม บันทึกมิเตอร์ และงานประจำวัน' },
-    { key: 'member', to: '/member', icon: <User size={42} />, title: 'ลูกบ้าน', desc: 'ชำระค่าห้อง แจ้งปัญหาการเข้าพัก และรับข่าวสาร' },
-    { key: 'dev', to: '/dev', icon: <Terminal size={42} />, title: 'Developer Console', desc: 'เข้าสู่พอร์ทัลควบคุมระบบ และตรวจสอบ Log ทั้งหมด' }
-  ].filter(item => item.key === user.role)
+    { key: 'owner', to: '/owner', icon: <ShieldCheck size={36} />, title: 'เจ้าของหอพัก', desc: 'บริหารจัดการภาพรวม การเงิน และพนักงาน', color: '#1e40af' },
+    { key: 'staff', to: '/staff', icon: <Briefcase size={36} />, title: 'เจ้าหน้าที่', desc: 'จัดการงานแจ้งซ่อม บันทึกมิเตอร์ และงานประจำวัน', color: '#0f766e' },
+    { key: 'member', to: '/member', icon: <User size={36} />, title: 'ลูกบ้านพอร์ทัล', desc: 'จ่ายค่าเช่า แจ้งปัญหา และรับข่าวสารหอพัก', color: '#1d4ed8' },
+    { key: 'dev', to: '/dev', icon: <Terminal size={36} />, title: 'นักพัฒนา (Dev)', desc: 'ควบคุมระบบหลังบ้าน ตรวจสอบสถานะเซิร์ฟเวอร์', color: '#7e22ce' }
+  ]
+
+  // Filter items based on role, but if 'none', show all for selection
+  const filteredItems = user.role === 'none' ? menuItems : menuItems.filter(item => user.role === 'dev' ? true : item.key === user.role)
 
   return (
     <>
       <AnimatePresence>{loading && <LoadingCutscene onComplete={handleDropletGone} />}</AnimatePresence>
 
       <motion.div
-        initial={revealed ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.98 }}
-        animate={revealed ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.98 }}
-        transition={{ duration: 1.4, ease: [0.19, 1, 0.22, 1] }}
-        style={{ minHeight: '100vh', display: revealed ? 'block' : 'none' }}
+        initial={revealed ? { opacity: 1 } : { opacity: 0 }}
+        animate={revealed ? { opacity: 1 } : { opacity: 0 }}
+        transition={{ duration: 0.8 }}
+        style={{ minHeight: '100vh', display: revealed ? 'block' : 'none', background: '#f8fafc' }}
       >
-        <div className="portal-page" style={{ 
+        <div style={{ 
             minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', 
-            background: '#f8fafc', padding: '24px', position: 'relative', overflow: 'hidden'
+            padding: screens.md ? '60px 40px' : '40px 16px', position: 'relative'
         }}>
-            {/* Logout Button */}
-            <Button 
-                type="text" 
-                danger 
-                icon={<LogOut size={18} />} 
-                onClick={onLogout}
-                style={{ position: 'absolute', top: 32, right: 32, zIndex: 10, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}
-            >
-                ออกจากระบบ
-            </Button>
-
-            <div style={{ position: 'absolute', top: '-10%', left: '-10%', width: '40%', height: '40%', background: 'radial-gradient(circle, rgba(37,99,236,0.12) 0%, transparent 70%)', filter: 'blur(80px)' }} />
-            <div style={{ position: 'absolute', bottom: '-10%', right: '-10%', width: '50%', height: '50%', background: 'radial-gradient(circle, rgba(37,99,235,0.08) 0%, transparent 70%)', filter: 'blur(100px)' }} />
-
-            <header style={{ textAlign: 'center', marginBottom: 64, zIndex: 1 }}>
-                <motion.div 
-                    initial={{ y: 30, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.4, duration: 1 }}
-                    style={{ background: '#ffffff', display: 'inline-flex', padding: 24, borderRadius: 40, marginBottom: 24, boxShadow: '0 30px 60px rgba(37,99,235,0.15)', border: '1px solid rgba(255,255,255,0.5)' }}
-                >
-                    <img src={horpayLogo} alt="HorPay Logo" style={{ width: 140, height: 140, objectFit: 'contain' }} />
-                </motion.div>
-                <Title level={1} style={{ fontSize: '4.5rem', fontWeight: 900, color: '#1e293b', marginBottom: 8, letterSpacing: '-3px' }}>HorPay</Title>
-                <Paragraph type="secondary" style={{ fontSize: '1.4rem', fontWeight: 800, color: '#64748b', letterSpacing: '0.25em' }}>WELCOME BACK, {user.username?.toUpperCase()}</Paragraph>
+            <header style={{ textAlign: 'center', marginBottom: screens.md ? 64 : 40, maxWidth: 900 }}>
+                <Avatar src={horpayLogo} size={screens.md ? 72 : 60} style={{ marginBottom: 20, background: '#ffffff', padding: screens.md ? 12 : 8, border: '1px solid #e2e8f0' }} />
+                <Title level={1} style={{ fontSize: screens.md ? '3.2rem' : '2.2rem', fontWeight: 900, marginBottom: 12 }}>ศูนย์รวมพอร์ทัล</Title>
+                <Paragraph style={{ fontSize: screens.md ? '1.25rem' : '1.1rem', color: '#64748b' }}>
+                    สวัสดี <Text strong>{user.username}</Text> เลือกพื้นที่ปฏิบัติงานของคุณ
+                </Paragraph>
             </header>
 
-            <Row gutter={[40, 40]} style={{ maxWidth: 1200, width: '100%', zIndex: 1, justifyContent: 'center' }}>
-                {menuItems.map((item, i) => (
-                    <Col xs={24} md={8} key={i}>
-                        <motion.div
-                            initial={{ y: 40, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            transition={{ delay: 0.6 + i * 0.15, duration: 0.9 }}
-                        >
-                            <Link to={item.to} style={{ textDecoration: 'none' }}>
-                                <Card hoverable bordered={false} style={{ borderRadius: 32, textAlign: 'center', padding: '32px 32px', boxShadow: '0 12px 30px rgba(0,0,0,0.05)', border: '1px solid rgba(0,0,0,0.02)' }}>
-                                    <div style={{ 
-                                        background: item.key === 'dev' ? 'linear-gradient(135deg, #eef2ff, #e0e7ff)' : 'linear-gradient(135deg, #eff6ff, #dbeafe)', 
-                                        width: 96, height: 96, borderRadius: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 32px auto', 
-                                        color: item.key === 'dev' ? '#6366f1' : '#2563eb' 
-                                    }}>
+            <Row gutter={[24, 24]} style={{ width: '100%', maxWidth: 1100, justifyContent: 'center' }}>
+                {filteredItems.map((item, i) => (
+                    <Col xs={24} md={12} key={i}>
+                        <Link to={item.to} onClick={() => onLogin({ username: item.title, role: item.key as any })} style={{ textDecoration: 'none' }}>
+                            <Card variant="borderless" style={{ borderRadius: 32, padding: screens.md ? '32px' : '20px', boxShadow: '0 10px 40px rgba(0,0,0,0.03)', height: '100%', background: '#ffffff' }}>
+                                <div style={{ display: 'flex', flexDirection: screens.md ? 'row' : 'column', alignItems: 'center', gap: 20, textAlign: screens.md ? 'left' : 'center' }}>
+                                    <div style={{ background: `${item.color}12`, width: 72, height: 72, borderRadius: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', color: item.color }}>
                                         {item.icon}
                                     </div>
-                                    <Title level={3} style={{ fontWeight: 800, fontSize: '1.6rem' }}>{item.title}</Title>
-                                    <Paragraph type="secondary" style={{ minHeight: 52, fontSize: '1rem', opacity: 0.8 }}>{item.desc}</Paragraph>
-                                    <Button type="primary" block size="large" icon={<ArrowRight size={20} />} style={{ 
-                                        marginTop: 24, height: 56, borderRadius: 18, fontWeight: 700, fontSize: '1.1rem',
-                                        background: item.key === 'dev' ? '#6366f1' : '#2563eb'
-                                    }}>เริ่มต้นใช้งาน</Button>
-                                </Card>
-                            </Link>
-                        </motion.div>
+                                    <div>
+                                        <Title level={3} style={{ fontWeight: 800, margin: 0 }}>{item.title}</Title>
+                                        <Text type="secondary">{item.desc}</Text>
+                                    </div>
+                                </div>
+                                <div style={{ background: `${item.color}08`, padding: '16px 24px', borderRadius: 18, marginTop: 20, display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: item.color, fontWeight: 700 }}>
+                                    <span>{screens.md ? 'กดยืนยันเพื่อเข้าสู่หน้านี้' : 'เริ่มใช้งาน'}</span>
+                                    <ArrowRight size={20} />
+                                </div>
+                            </Card>
+                        </Link>
                     </Col>
                 ))}
             </Row>
 
-            <footer style={{ marginTop: 100, textAlign: 'center', zIndex: 1 }}>
-                <Space direction="vertical" size="small">
-                    <Tag color={user.role === 'dev' ? 'purple' : 'blue'} bordered={false} style={{ padding: '10px 28px', borderRadius: 24, fontWeight: 900, fontSize: 14 }}>
-                        {user.role === 'dev' ? 'HORPAY DEV CHANNEL' : 'HORPAY ENTERPRISE'}
-                    </Tag>
-                    <Text type="secondary" style={{ fontSize: 15, opacity: 0.5, fontWeight: 500 }}>Defining the future of property technology</Text>
-                </Space>
-            </footer>
+            <div style={{ marginTop: 80, textAlign: 'center' }}>
+                <Button type="text" danger icon={<LogOut size={22} />} onClick={onLogout} style={{ fontWeight: 800, fontSize: 16 }}>ออกจากระบบ</Button>
+            </div>
         </div>
       </motion.div>
     </>
   )
 }
 
-// ── Helpers ──
 const easeIn3 = (t: number) => t * t * t
 const easeOut3 = (t: number) => 1 - Math.pow(1 - t, 3)
 const easeInQ = (t: number) => t * t * t * t

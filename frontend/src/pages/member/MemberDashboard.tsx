@@ -1,186 +1,156 @@
 import React from 'react'
-import { Card, Col, Row, Statistic, Progress, Timeline, Space, Tag, Typography, Table, Divider, Button } from 'antd'
+import { Card, Col, Row, Statistic, Progress, Timeline, Space, Tag, Typography, Table, Button, Grid, Badge } from 'antd'
 import { 
-  InfoCircleOutlined, 
-  NotificationOutlined, CalendarOutlined, 
-  ArrowUpOutlined, ArrowDownOutlined, PhoneOutlined, EnvironmentOutlined,
-  DashboardOutlined
+  CalendarOutlined, PhoneOutlined, ArrowUpOutlined, ArrowDownOutlined,
+  DashboardOutlined, NotificationOutlined
 } from '@ant-design/icons'
+import { ShieldCheck } from 'lucide-react'
 
 const { Title, Text, Paragraph } = Typography
+const { useBreakpoint } = Grid
 
 const MemberDashboard: React.FC = () => {
+  const screens = useBreakpoint()
+  const paddingSize = screens.md ? 32 : 16
+
   const residentInfo = {
     name: 'กิตติพงษ์ ทองคำ',
     room: '305',
-    unitType: 'Superior Air (Double Bed)',
+    unitType: 'ห้องปรับอากาศพรีเมียม (เตียงคู่)',
     contractStart: '01 ม.ค. 2026',
     contractEnd: '31 ธ.ค. 2026',
     deposit: 7000.00,
     balance: 3950.00,
-    electricityRate: 7.0,
-    waterRate: 18.0
   }
 
   const bills = {
-    electricity: { prev: 1250, current: 1280, diff: 30, total: 210 },
-    water: { prev: 420, current: 435, diff: 15, total: 150 }
+    electricity: { value: 30, percent: 65, total: 210 },
+    water: { value: 15, percent: 40, total: 150 }
   }
 
   const meterColumns = [
-    { title: 'รายการ', dataIndex: 'type', key: 'type' },
-    { title: 'ครั้งก่อน', dataIndex: 'prev', key: 'prev' },
-    { title: 'ครั้งนี้', dataIndex: 'curr', key: 'curr' },
-    { title: 'หน่วย', dataIndex: 'diff', key: 'diff', render: (text: number) => <Text strong>{text}</Text> },
-    { title: 'รวม(บาท)', dataIndex: 'total', key: 'total', render: (text: number) => <Text strong type="danger">฿{text.toLocaleString()}</Text> },
+    { title: 'รายการรายชื่อ', dataIndex: 'type', key: 'type', render: (text: string) => <Text strong style={{ fontSize: screens.md ? 16 : 14 }}>{text}</Text> },
+    { title: 'หน่วย', dataIndex: 'diff', key: 'diff', render: (text: number) => <Text style={{ fontSize: screens.md ? 16 : 14 }}>{text} หน่วย</Text> },
+    { title: 'รวม(บาท)', dataIndex: 'total', key: 'total', align: 'right' as const, render: (text: number) => <Text strong type="danger" style={{ fontSize: screens.md ? 18 : 16 }}>฿{text.toLocaleString()}</Text> },
   ]
 
   const meterData = [
-    { key: '1', type: 'ไฟฟ้า (Electricity)', prev: bills.electricity.prev, curr: bills.electricity.current, diff: bills.electricity.diff, total: bills.electricity.total },
-    { key: '2', type: 'ประปา (Water)', prev: bills.water.prev, curr: bills.water.current, diff: bills.water.diff, total: bills.water.total },
+    { key: '1', type: 'ค่าไฟฟ้าประจำรอบ', diff: bills.electricity.value, total: bills.electricity.total },
+    { key: '2', type: 'ค่าน้ำประปาประจำรอบ', diff: bills.water.value, total: bills.water.total },
   ]
 
   return (
-    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      {/* SECTION 1: TOP STATS */}
-      <Row gutter={[24, 24]}>
-        <Col xs={24} md={8}>
+    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: paddingSize }}>
+      {/* 📊 ส่วนสรุปยอดเงิน */}
+      <Row gutter={[paddingSize, paddingSize]} align="stretch">
+        <Col xs={24} lg={10}>
           <Card 
-            bordered={false} 
+            variant="borderless" 
             style={{ 
-              background: 'linear-gradient(135deg, #2563eb 0%, #1e40af 100%)', 
-              color: 'white',
-              borderRadius: 12,
-              boxShadow: '0 4px 12px rgba(37,99,235,0.1)'
+              background: '#f8fafc', 
+              borderRadius: 24,
+              border: '1px solid #e2e8f0',
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center'
             }}
           >
             <Statistic 
-              title={<Text style={{ color: 'rgba(255,255,255,0.7)', fontWeight: '600' }}>ยอดค้างชำระปัจจุบัน</Text>}
+              title={<Text strong style={{ color: '#64748b', fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.5px' }}>ยอดเงินค้างชำระทั้งหมด</Text>}
               value={residentInfo.balance}
               precision={2}
               prefix="฿"
-              valueStyle={{ color: 'white', fontSize: 32, fontWeight: 800 }}
+              styles={{ content: { fontSize: screens.md ? 42 : 32, fontWeight: 900, color: '#0f172a', letterSpacing: '-1px' } }}
             />
-            <Space style={{ marginTop: 12 }}>
-                <Tag color="rgba(255,255,255,0.2)" bordered={false} style={{ color: 'white' }}>
-                   <CalendarOutlined /> Due: 05 Apr
+            <div style={{ marginTop: 20 }}>
+                <Tag color="processing" style={{ borderRadius: 6, fontWeight: 700, padding: '4px 12px', border: 'none' }}>
+                   <CalendarOutlined style={{ marginRight: 8 }} /> กำหนดชำระ: 05 เม.ย. นี้
                 </Tag>
-            </Space>
+            </div>
           </Card>
         </Col>
         
-        <Col xs={24} md={8}>
-          <Card bordered={false} style={{ borderRadius: 12 }}>
-            <Statistic 
-              title="การใช้ไฟฟ้า (Electricity)"
-              value={bills.electricity.diff}
-              suffix={<ArrowUpOutlined style={{ color: '#ff4d4f', fontSize: 14 }} />}
-              valueStyle={{ fontWeight: 800 }}
-            />
-            <Progress 
-                percent={65} 
-                strokeColor="#2563eb"
-                showInfo={false} 
-                style={{ marginTop: 12 }} 
-                status="active"
-            />
-            <Text type="secondary" style={{ fontSize: 11 }}>+12% ↗ จากเดือนที่แล้ว</Text>
-          </Card>
-        </Col>
-
-        <Col xs={24} md={8}>
-          <Card bordered={false} style={{ borderRadius: 12 }}>
-            <Statistic 
-              title="การใช้ประปา (Water)"
-              value={bills.water.diff}
-              suffix={<ArrowDownOutlined style={{ color: '#52c41a', fontSize: 14 }} />}
-              valueStyle={{ fontWeight: 800 }}
-            />
-            <Progress 
-                percent={40} 
-                strokeColor="#0891b2"
-                showInfo={false} 
-                style={{ marginTop: 12 }} 
-                status="normal"
-            />
-            <Text type="secondary" style={{ fontSize: 11 }}>-5% ↘ จากเดือนที่แล้ว</Text>
-          </Card>
+        <Col xs={24} lg={14}>
+           <Row gutter={[16, 16]}>
+              <Col xs={24} sm={12}>
+                <Card variant="borderless" style={{ borderRadius: 24, border: '1px solid #f1f5f9', background: '#ffffff' }}>
+                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
+                      <Text strong style={{ color: '#64748b' }}>การใช้ไฟฟ้า (Units)</Text>
+                      <ArrowUpOutlined style={{ color: '#ef4444' }} />
+                   </div>
+                   <Title level={2} style={{ margin: '0 0 12px 0', fontWeight: 900 }}>{bills.electricity.value}</Title>
+                   <Progress percent={bills.electricity.percent} strokeColor="#2563eb" showInfo={false} strokeWidth={8} />
+                   <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 12 }}>+12% จากเดือนที่ผ่านมา</Text>
+                </Card>
+              </Col>
+              <Col xs={24} sm={12}>
+                <Card variant="borderless" style={{ borderRadius: 24, border: '1px solid #f1f5f9', background: '#ffffff' }}>
+                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
+                      <Text strong style={{ color: '#64748b' }}>การใช้น้ำ (Units)</Text>
+                      <ArrowDownOutlined style={{ color: '#10b981' }} />
+                   </div>
+                   <Title level={2} style={{ margin: '0 0 12px 0', fontWeight: 900 }}>{bills.water.value}</Title>
+                   <Progress percent={bills.water.percent} strokeColor="#06b6d4" showInfo={false} strokeWidth={8} />
+                   <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 12 }}>-5% จากเดือนที่ผ่านมา</Text>
+                </Card>
+              </Col>
+           </Row>
         </Col>
       </Row>
 
-      {/* SECTION 2: GRID FOR DETAILED INFO */}
-      <Row gutter={[24, 24]}>
-        <Col xs={24} lg={16}>
-          <Space direction="vertical" size="large" style={{ width: '100%' }}>
-            <Card title={<Space><InfoCircleOutlined style={{ color: '#2563eb' }} /> ข้อมูลสัญญาเช่าและห้องพัก</Space>} bordered={false} style={{ borderRadius: 12 }}>
+      {/* 📄 ข้อมูลห้องพักและรายละเอียดบิล */}
+      <Row gutter={[paddingSize, paddingSize]}>
+        <Col xs={24} xl={16}>
+          <Space direction="vertical" size={paddingSize} style={{ width: '100%' }}>
+            <Card title={<Space><ShieldCheck size={20} color="#2563eb" /> ข้อมูลห้องพัก {residentInfo.room}</Space>} variant="borderless" style={{ borderRadius: 24, border: '1px solid #f1f5f9' }}>
                <Row gutter={[24, 24]}>
-                  <Col span={12}>
-                     <Paragraph style={{ marginBottom: 0 }} type="secondary">Resident Unit</Paragraph>
-                     <Title level={4} style={{ marginTop: 0 }}>Room {residentInfo.room}</Title>
-                     <Tag color="blue">{residentInfo.unitType}</Tag>
+                  <Col xs={12} sm={8}>
+                     <Paragraph type="secondary" style={{ marginBottom: 4 }}>รูปแบบห้องพัก</Paragraph>
+                     <Text strong style={{ fontSize: 16 }}>{residentInfo.unitType}</Text>
                   </Col>
-                  <Col span={12}>
-                     <Paragraph style={{ marginBottom: 0 }} type="secondary">Contract Period</Paragraph>
-                     <Title level={5} style={{ marginTop: 0 }}>{residentInfo.contractStart} - {residentInfo.contractEnd}</Title>
-                     <Text type="warning" strong>เหลืออายุโฉนดอีก 272 วัน</Text>
+                  <Col xs={12} sm={8}>
+                     <Paragraph type="secondary" style={{ marginBottom: 4 }}>เงินประกันหอพัก</Paragraph>
+                     <Text strong style={{ fontSize: 16, color: '#10b981' }}>฿{residentInfo.deposit.toLocaleString()}</Text>
                   </Col>
-                  <Col span={12}>
-                     <Paragraph style={{ marginBottom: 0 }} type="secondary">Deposit (เงินประกัน)</Paragraph>
-                     <Title level={4} style={{ marginTop: 0 }}>฿{residentInfo.deposit.toLocaleString()}</Title>
+                  <Col xs={24} sm={8}>
+                     <Paragraph type="secondary" style={{ marginBottom: 4 }}>สถานะสัญญาเช่า</Paragraph>
+                     <Badge status="processing" text={<Text strong style={{ fontSize: 15 }}>เหลืออีก 272 วัน</Text>} />
                   </Col>
                </Row>
             </Card>
 
-            <Card title={<Space><DashboardOutlined /> รายละเอียดมิเตอร์รายหน่วย</Space>} bordered={false} style={{ borderRadius: 12 }}>
+            <Card title={<Space><DashboardOutlined style={{ color: '#2563eb' }} /> รายละเอียดการจดมิเตอร์</Space>} variant="borderless" style={{ borderRadius: 24, border: '1px solid #f1f5f9' }}>
                <Table 
                 columns={meterColumns} 
                 dataSource={meterData} 
                 pagination={false} 
-                size="middle"
+                size={screens.md ? "large" : "middle"}
+                style={{ background: 'transparent' }}
                />
             </Card>
           </Space>
         </Col>
 
-        <Col xs={24} lg={8}>
-          <Space direction="vertical" size="large" style={{ width: '100%' }}>
-            <Card title={<Space><NotificationOutlined /> ข่าวสารและประกาศ</Space>} bordered={false} style={{ borderRadius: 12, background: '#f5faff' }}>
+        {/* 📢 ข่าวประกาศและช่องทางติดต่อ */}
+        <Col xs={24} xl={8}>
+          <Space direction="vertical" size={paddingSize} style={{ width: '100%' }}>
+            <Card title={<Space><NotificationOutlined style={{ color: '#2563eb' }} /> ข่าวสารวันนี้</Space>} variant="borderless" style={{ borderRadius: 24, background: '#f8fafc', border: '1px solid #f1f5f9' }}>
                <Timeline
                   items={[
-                    {
-                      color: 'green',
-                      children: (
-                        <div>
-                           <Text strong>อัปเกรด Wi-Fi 6 สำเร็จ</Text>
-                           <br />
-                           <Text type="secondary" style={{ fontSize: 12 }}>ความเร็วสูงสุด 1Gbps ทุกห้อง</Text>
-                        </div>
-                      ),
-                    },
-                    {
-                      color: 'blue',
-                      children: (
-                        <div>
-                           <Text strong>ประกาศ: ล้างแอร์ประจำปี</Text>
-                           <br />
-                           <Text type="secondary" style={{ fontSize: 12 }}>เข้าดำเนินการ 12 เม.ย. นี้</Text>
-                        </div>
-                      ),
-                    },
-                    {
-                      children: 'ประชุมลูกบ้านต้นปี 2026',
-                    },
+                    { color: '#2563eb', children: <Text strong>อัปเกรดความแรงเน็ต 1Gbps ทุกวัย</Text> },
+                    { color: '#10b981', children: <Text strong>บริการล้างแอร์ฟรี 12 เม.ย. นี้</Text> },
+                    { children: <Text style={{ color: '#64748b' }}>ชําระค่าห้องผ่านแอปได้แล้ววันนี้</Text> },
                   ]}
                />
             </Card>
 
-            <Card title={<Space><PhoneOutlined /> ช่องทางการติดต่อ</Space>} bordered={false} style={{ borderRadius: 12 }}>
+            <Card title={<Space><PhoneOutlined style={{ color: '#2563eb' }} /> ติดต่อสอบถาม</Space>} variant="borderless" style={{ borderRadius: 24, border: '1px solid #f1f5f9' }}>
                <Space direction="vertical" style={{ width: '100%' }} size="middle">
-                  <Button block icon={<PhoneOutlined />} style={{ textAlign: 'left', borderRadius: 8 }}>081-xxx-xxxx (Official)</Button>
-                  <Button block icon={<EnvironmentOutlined />} style={{ textAlign: 'left', borderRadius: 8 }}>ติดต่อเคาน์เตอร์ชั้น 1</Button>
-                  <Divider style={{ margin: '8px 0' }} />
-                  <div style={{ textAlign: 'center', background: '#f8fafc', padding: '12px', borderRadius: 8 }}>
-                     <Text type="secondary" style={{ fontSize: 12 }}>Office Hours: 09:00 - 18:00</Text>
+                  <Button block style={{ height: 48, borderRadius: 12, fontSize: 15, textAlign: 'left', fontWeight: 600 }}>081-xxx-xxxx (ฝ่ายสำนักงาน)</Button>
+                  <Button block style={{ height: 48, borderRadius: 12, fontSize: 15, textAlign: 'left', fontWeight: 600 }}>พิกัดสำนักงาน ชั้น 1</Button>
+                  <div style={{ textAlign: 'center', padding: '16px', borderRadius: 16, background: '#f1f5f9' }}>
+                     <Text type="secondary" style={{ fontSize: 11, fontWeight: 800 }}>เวลาทำการ: 09:00 - 18:00 น. (ทุกวัน)</Text>
                   </div>
                </Space>
             </Card>

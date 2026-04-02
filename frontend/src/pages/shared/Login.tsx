@@ -1,110 +1,163 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Form, Input, Button, Card, Typography, message, Space } from 'antd'
+import { Card, Input, Button, Form, Typography, Divider, Alert, Grid, Layout, Row, Col } from 'antd'
+import { User, Lock, ArrowRight, ShieldCheck, Wrench, Home, Terminal } from 'lucide-react'
 import { motion } from 'framer-motion'
-import { LockOutlined, UserOutlined, ArrowRightOutlined } from '@ant-design/icons'
-import horpayLogo from '../../assets/image.png'
+import { type UserSession } from '../../App'
 
 const { Title, Text, Paragraph } = Typography
+const { useBreakpoint } = Grid
 
 interface LoginProps {
-  onLogin: (user: any) => void
+  onLogin: (user: UserSession) => void
 }
 
 const Login: React.FC<LoginProps> = ({ onLogin }) => {
   const [loading, setLoading] = useState(false)
-  const navigate = useNavigate()
+  const [error, setError] = useState<string | null>(null)
+  const screens = useBreakpoint()
 
-  const onFinish = (values: any) => {
+  // Neutral login logic for all roles
+  const handleLogin = (values: { username: string; role: string }) => {
     setLoading(true)
+    setError(null)
     
-    // Mock Authentication Logic
+    // Simulate API Delay
     setTimeout(() => {
-      const { username, password } = values
-      let role = ''
-
-      if (username === 'owner' && password === '1234') role = 'owner'
-      else if (username === 'staff' && password === '1234') role = 'staff'
-      else if (username === 'member' && password === '1234') role = 'member'
-      else if (username === 'dev' && password === '1234') role = 'dev'
-
-      if (role) {
-        const userData = { username, role }
-        localStorage.setItem('horpay_user', JSON.stringify(userData))
-        onLogin(userData) // Update global state
-        message.success(`ยินดีต้อนรับคุณ ${username.toUpperCase()}`)
-        navigate('/')
-      } else {
-        message.error('ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง (ลอง owner, staff, member / 1234)')
+      const user: UserSession = {
+        username: values.username || 'user_demo',
+        role: (values.role as UserSession['role']) || 'member'
       }
+      localStorage.setItem('horpay_user', JSON.stringify(user))
+      onLogin(user)
       setLoading(false)
-    }, 1000)
+    }, 800)
   }
 
   return (
-    <div style={{ 
-      minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: '#f0f4f8', position: 'relative', overflow: 'hidden'
-    }}>
-      {/* Background Orbs */}
-      <div style={{ position: 'absolute', top: '-10%', right: '-10%', width: '40%', height: '40%', background: 'radial-gradient(circle, rgba(37,99,235,0.08) 0%, transparent 70%)', filter: 'blur(80px)' }} />
-      <div style={{ position: 'absolute', bottom: '-10%', left: '-10%', width: '50%', height: '50%', background: 'radial-gradient(circle, rgba(37,99,235,0.05) 0%, transparent 70%)', filter: 'blur(100px)' }} />
-
+    <Layout style={{ minHeight: '100vh', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: screens.xs ? 16 : 40 }}>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.5 }}
+        style={{ width: '100%', maxWidth: 480 }}
       >
+        {/* Brand Header */}
+        <div style={{ textAlign: 'center', marginBottom: 40 }}>
+           <div style={{ 
+               background: '#1d4ed8', 
+               width: 64, height: 64, 
+               borderRadius: 20, 
+               display: 'flex', 
+               alignItems: 'center', 
+               justifyContent: 'center', 
+               margin: '0 auto 20px auto',
+               boxShadow: '0 12px 24px rgba(29, 78, 216, 0.2)'
+           }}>
+              <ShieldCheck color="white" size={32} strokeWidth={2.5} />
+           </div>
+           <Title level={2} style={{ margin: 0, fontWeight: 900, letterSpacing: '-1px', fontSize: screens.xs ? 32 : 38 }}>HorPay</Title>
+           <Text type="secondary" style={{ fontSize: 16, fontWeight: 500 }}>ศูนย์กลางการจัดการและอยู่อาศัย</Text>
+        </div>
+
         <Card 
-          style={{ width: 440, borderRadius: 32, boxShadow: '0 40px 80px rgba(0,0,0,0.08)', border: '1px solid rgba(255,255,255,0.6)', padding: '24px 12px' }}
-          bordered={false}
+          variant="borderless" 
+          style={{ 
+            borderRadius: 32, 
+            boxShadow: '0 20px 50px rgba(0,0,0,0.04)', 
+            padding: screens.xs ? '8px' : '24px',
+            border: '1px solid #f1f5f9'
+          }}
         >
-          <div style={{ textAlign: 'center', marginBottom: 40 }}>
-            <img src={horpayLogo} alt="Logo" style={{ width: 90, height: 90, marginBottom: 20 }} />
-            <Title level={2} style={{ margin: 0, fontWeight: 900, fontSize: '2.5rem', letterSpacing: '-2px' }}>HorPay Login</Title>
-            <Paragraph type="secondary" style={{ marginTop: 8, fontWeight: 500 }}>กรุณาเข้าสู่ระบบเพื่อจัดการหอพักของคุณ</Paragraph>
-          </div>
+          <div style={{ padding: '20px 10px' }}>
+            <Title level={4} style={{ marginBottom: 8, fontWeight: 800 }}>ยินดีต้อนรับกลับมา</Title>
+            <Paragraph type="secondary" style={{ marginBottom: 32 }}>กรุณาระบุข้อมูลเพื่อเข้าถึงพื้นที่ทำงานของคุณ</Paragraph>
 
-          <Form layout="vertical" onFinish={onFinish} size="large">
-            <Form.Item name="username" rules={[{ required: true, message: 'กรุณากรอกชื่อผู้ใช้งาน' }]}>
-              <Input 
-                prefix={<UserOutlined style={{ color: '#94a3b8' }} />} 
-                placeholder="Username (owner, staff, member)" 
-                style={{ borderRadius: 16, height: 54, border: '2px solid #f1f5f9' }}
-              />
-            </Form.Item>
-
-            <Form.Item name="password" rules={[{ required: true, message: 'กรุณากรอกรหัสผ่าน' }]}>
-              <Input.Password 
-                prefix={<LockOutlined style={{ color: '#94a3b8' }} />} 
-                placeholder="Password (1234)" 
-                style={{ borderRadius: 16, height: 54, border: '2px solid #f1f5f9' }}
-              />
-            </Form.Item>
-
-            <Form.Item style={{ marginTop: 32 }}>
-              <Button 
-                type="primary" 
-                htmlType="submit" 
-                block 
-                loading={loading}
-                icon={<ArrowRightOutlined />}
-                style={{ height: 58, borderRadius: 18, fontSize: '1.1rem', fontWeight: 700, boxShadow: '0 12px 24px rgba(37,99,235,0.2)' }}
+            <Form layout="vertical" onFinish={handleLogin} disabled={loading} size="large">
+              <Form.Item 
+                label={<Text strong style={{ fontSize: 13 }}>ชื่อผู้ใช้งาน / อีเมล</Text>}
+                name="username" 
+                rules={[{ required: true, message: 'กรุณากรอกชื่อผู้ใช้งาน' }]}
               >
-                เข้าสู่ระบบ
-              </Button>
-            </Form.Item>
-          </Form>
+                <Input 
+                  prefix={<User size={18} style={{ color: '#94a3b8', marginRight: 8 }} />} 
+                  placeholder="เช่น admin_horpay หรือ tenant_01" 
+                  style={{ borderRadius: 16, height: 56 }}
+                />
+              </Form.Item>
 
-          <div style={{ textAlign: 'center', marginTop: 24, padding: '16px', background: '#f8fafc', borderRadius: 20 }}>
-            <Space direction="vertical" size={0}>
-              <Text type="secondary" style={{ fontSize: 13 }}>ทดสอบระบบด้วยบัญชี Mock:</Text>
-              <Text strong style={{ fontSize: 13, color: '#2563eb' }}>owner / staff / member (pass: 1234)</Text>
-            </Space>
+              <Form.Item 
+                label={<Text strong style={{ fontSize: 13 }}>รหัสผ่านความปลอดภัย</Text>}
+                name="password" 
+                initialValue="123456" // Demo purposes
+              >
+                <Input.Password 
+                  prefix={<Lock size={18} style={{ color: '#94a3b8', marginRight: 8 }} />} 
+                  placeholder="ระบุรหัสผ่านของคุณ" 
+                  style={{ borderRadius: 16, height: 56 }}
+                />
+              </Form.Item>
+
+              {error && <Alert message={error} type="error" showIcon style={{ marginBottom: 24, borderRadius: 12 }} />}
+
+              <Form.Item style={{ marginTop: 40, marginBottom: 0 }}>
+                <Button 
+                  type="primary" 
+                  htmlType="submit" 
+                  block 
+                  loading={loading}
+                  icon={<ArrowRight size={20} />}
+                  iconPosition="end"
+                  style={{ 
+                    height: 60, 
+                    borderRadius: 20, 
+                    fontSize: 18, 
+                    fontWeight: 800,
+                    boxShadow: '0 10px 20px rgba(29, 78, 216, 0.2)'
+                  }}
+                >
+                  เข้าสู่ระบบ
+                </Button>
+              </Form.Item>
+            </Form>
           </div>
         </Card>
+
+        {/* Demo Quick Access (Mobile Responsive Buttons) */}
+        <div style={{ marginTop: 48 }}>
+           <Divider><Text type="secondary" style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '1px' }}>Quick Access Demo</Text></Divider>
+           <Row gutter={[12, 12]} style={{ marginTop: 24 }}>
+              <Col xs={12} sm={6}>
+                 <Button block variant="filled" color="primary" onClick={() => handleLogin({ username: 'เจ้าของหอ (Owner)', role: 'owner' })} style={{ height: 'auto', padding: '16px 8px', borderRadius: 20, display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' }}>
+                    <Home size={20} />
+                    <span style={{ fontSize: 11, fontWeight: 700 }}>เจ้าของหอ</span>
+                 </Button>
+              </Col>
+              <Col xs={12} sm={6}>
+                 <Button block variant="filled" color="default" onClick={() => handleLogin({ username: 'เจ้าหน้าที่ (Staff)', role: 'staff' })} style={{ height: 'auto', padding: '16px 8px', borderRadius: 20, display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' }}>
+                    <Wrench size={20} />
+                    <span style={{ fontSize: 11, fontWeight: 700 }}>พนักงาน</span>
+                 </Button>
+              </Col>
+              <Col xs={12} sm={6}>
+                 <Button block variant="filled" color="default" onClick={() => handleLogin({ username: 'ลูกบ้าน (Member)', role: 'member' })} style={{ height: 'auto', padding: '16px 8px', borderRadius: 20, display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' }}>
+                    <User size={20} />
+                    <span style={{ fontSize: 11, fontWeight: 700 }}>ลูกบ้าน</span>
+                 </Button>
+              </Col>
+              <Col xs={12} sm={6}>
+                 <Button block variant="filled" color="default" onClick={() => handleLogin({ username: 'แอดมิน (Dev)', role: 'dev' })} style={{ height: 'auto', padding: '16px 8px', borderRadius: 20, display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' }}>
+                    <Terminal size={20} />
+                    <span style={{ fontSize: 11, fontWeight: 700 }}>นักพัฒนา</span>
+                 </Button>
+              </Col>
+           </Row>
+        </div>
+
+        <div style={{ textAlign: 'center', marginTop: 48 }}>
+           <Text type="secondary" style={{ fontSize: 13 }}>© 2026 HorPay Hub • ระบบบริหารจัดการที่พักอาศัยครบวงจร</Text>
+        </div>
       </motion.div>
-    </div>
+    </Layout>
   )
 }
 

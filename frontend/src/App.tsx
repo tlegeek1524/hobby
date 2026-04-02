@@ -1,124 +1,122 @@
-import { useState } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
-import { ConfigProvider, App as AntdApp, theme } from 'antd'
+import React, { useState } from 'react'
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
+import { ConfigProvider } from 'antd'
 import { 
-  BarChart3, Users, Settings, CreditCard, Zap, MessageSquare, 
-  Briefcase, User as UserIcon, ClipboardList, UserPlus, 
-  Terminal, ShieldCheck, Database
+  BarChart3, Users,
+  UserPlus, ShieldAlert, Database, Fingerprint, ScrollText,
+  ShieldCheck, Home
 } from 'lucide-react'
-import './index.css'
 
-// Layout
+// Auth, Layout & Portal
+import Login from './pages/shared/Login'
 import SystemLayout from './components/SystemLayout'
-
-// Portal
 import Portal from './pages/portal/Portal'
 
-// Owner Pages
-import OwnerDashboard from './pages/owner/OwnerDashboard'
-import Tenants from './pages/owner/Tenants'
-import Finance from './pages/owner/Finance'
-
-// Staff Pages
-import StaffDashboard from './pages/staff/StaffDashboard'
-import Meters from './pages/staff/Meters'
-
-// Member Pages
-import MemberDashboard from './pages/member/MemberDashboard'
-import MemberBilling from './pages/member/MemberBilling'
-import MemberRepairs from './pages/member/MemberRepairs'
-
-// Dev Pages
+// Dev Console
 import DevDashboard from './pages/dev/DevDashboard'
+import DormitoryManagement from './pages/dev/DormitoryManagement'
+import UserManagement from './pages/dev/UserManagement'
+import AuditLogs from './pages/dev/AuditLogs'
 
-// Shared Pages
-import RegisterTenant from './pages/shared/RegisterTenant'
-import Placeholder from './pages/shared/Placeholder'
-import Login from './pages/shared/Login'
+// Owner Portal (Refactored)
+import OwnerDashboard from './pages/owner/OwnerDashboard'
+import OwnerAccessRights from './pages/owner/OwnerAccessRights'
+import OwnerRoomManagement from './pages/owner/OwnerRoomManagement'
+import OwnerRegisterTenant from './pages/owner/OwnerRegisterTenant'
+import OwnerTenantManagement from './pages/owner/OwnerTenantManagement'
 
-function App() {
-  const [user, setUser] = useState(() => {
+// Custom Types
+type UserRole = 'owner' | 'staff' | 'member' | 'dev' | 'none'
+interface User { username: string; role: UserRole }
+interface SidebarItem { key: string; label: string; icon: React.ReactNode }
+
+const App: React.FC = () => {
+  const [user, setUser] = useState<User | null>(() => {
     const saved = localStorage.getItem('horpay_user')
-    return saved ? JSON.parse(saved) : null
+    const parsed = saved ? JSON.parse(saved) : null
+    // If and only if a user exists and HAS a role, stay logged in
+    return (parsed && parsed.role && parsed.role !== 'none') ? parsed : null
   })
+  
+  const navigate = useNavigate()
 
-  const handleLogout = () => {
-    localStorage.removeItem('horpay_user')
-    setUser(null)
+  const handleLogin = (u: any) => {
+    // Standardize user session
+    const sessionUser: User = { username: u.username, role: u.role as UserRole }
+    setUser(sessionUser)
+    localStorage.setItem('horpay_user', JSON.stringify(sessionUser))
+    navigate('/')
   }
 
-  const ownerMenu = [
-    { key: '/owner', label: 'แดชบอร์ดหลัก', icon: <BarChart3 size={18} /> },
-    { key: '/owner/register-tenant', label: 'ลงทะเบียนผู้เช่า', icon: <UserPlus size={18} /> },
-    { key: '/owner/tenants', label: 'ฐานข้อมูลลูกบ้าน', icon: <Users size={18} /> },
-    { key: '/owner/finance', label: 'สถิติการเงิน', icon: <CreditCard size={18} /> },
-    { key: '/owner/settings', label: 'ตั้งค่าระบบ', icon: <Settings size={18} /> },
+  const handleLogout = () => {
+    setUser(null)
+    localStorage.removeItem('horpay_user')
+    localStorage.removeItem('HORPAY_DEV_AUTH')
+    sessionStorage.removeItem('horpay_loaded')
+    navigate('/')
+  }
+
+  const ownerMenu: SidebarItem[] = [
+    { key: '/owner', label: 'สรุปภาพรวมวันนี้', icon: <BarChart3 size={22} /> },
+    { key: '/owner/access-rights', label: 'จัดการสิทธิ์เจ้าหน้าที่', icon: <ShieldCheck size={22} /> },
+    { key: '/owner/rooms', label: 'จัดการห้องพักและอาคาร', icon: <Home size={22} /> },
+    { key: '/owner/register-tenant', label: 'ลงทะเบียนผู้เช่าใหม่', icon: <UserPlus size={22} /> },
+    { key: '/owner/tenants', label: 'ผู้เช่าและสัญญาเช่า', icon: <Users size={22} /> },
   ]
 
-  const staffMenu = [
-    { key: '/staff', label: 'ตารางงานวันนี้', icon: <Briefcase size={18} /> },
-    { key: '/staff/register-tenant', label: 'ลงทะเบียนผู้เช่า', icon: <UserPlus size={18} /> },
-    { key: '/staff/meters', label: 'จดบันทึกมิเตอร์', icon: <Zap size={18} /> },
-    { key: '/staff/alerts', label: 'แจ้งเตือนพนักงาน', icon: <MessageSquare size={18} /> },
+  const devMenu: SidebarItem[] = [
+    { key: '/dev', label: 'System Overview', icon: <ShieldAlert size={22} /> },
+    { key: '/dev/dormitories', label: 'All Dormitories', icon: <Database size={22} /> },
+    { key: '/dev/users', label: 'System Identities', icon: <Fingerprint size={22} /> },
+    { key: '/dev/logs', label: 'Security Audit', icon: <ScrollText size={22} /> },
   ]
 
-  const memberMenu = [
-    { key: '/member', label: 'แดชบอร์ดลูกบ้าน', icon: <UserIcon size={18} /> },
-    { key: '/member/payment', label: 'ชำระค่าห้องพัก', icon: <CreditCard size={18} /> },
-    { key: '/member/repairs', label: 'แจ้งความประสงค์/ซ่อม', icon: <ClipboardList size={18} /> },
-  ]
+  const wrapLayout = (title: string, menu: SidebarItem[], child: React.ReactNode) => {
+    if (!user || user.role === 'none') return <Navigate to="/" />
+    return (
+      <SystemLayout user={user as any} title={title} menuItems={menu} onLogout={handleLogout}>
+        {child}
+      </SystemLayout>
+    )
+  }
 
-  const devMenu = [
-    { key: '/dev', label: 'Dev Console', icon: <Terminal size={18} /> },
-    { key: '/owner', label: 'Owner View', icon: <BarChart3 size={18} /> },
-    { key: '/staff', label: 'Staff View', icon: <Briefcase size={18} /> },
-    { key: '/member', label: 'Member View', icon: <UserIcon size={18} /> },
-    { key: '/dev/database', label: 'DB Explorer', icon: <Database size={18} /> },
-    { key: '/dev/logs', label: 'System Logs', icon: <ShieldCheck size={18} /> },
-  ]
+  const currentRoleColor = user?.role === 'dev' ? '#7e22ce' : (user?.role === 'owner' ? '#1e40af' : '#0f766e')
 
   return (
     <ConfigProvider
       theme={{
         token: {
-          colorPrimary: '#2563eb',
-          borderRadius: 12,
-          fontFamily: 'Inter, Anuphan, sans-serif',
+          colorPrimary: currentRoleColor, borderRadius: 16, fontSize: 16,
+          fontFamily: 'Inter, Prompt, sans-serif', colorTextBase: '#0f172a',
+          colorBgBase: '#ffffff', boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
         },
-        algorithm: theme.defaultAlgorithm,
       }}
     >
-      <AntdApp>
-        <Routes>
-          <Route path="/login" element={user ? <Navigate to="/" /> : <Login onLogin={(u: any) => setUser(u)} />} />
-          <Route path="/" element={!user ? <Navigate to="/login" /> : <Portal onLogout={handleLogout} />} />
-          
-          {/* OWNER ROUTES */}
-          <Route path="/owner" element={<SystemLayout title="Management" icon={BarChart3} color="#2563eb" menuItems={ownerMenu} role="owner" onLogout={handleLogout}><OwnerDashboard /></SystemLayout>} />
-          <Route path="/owner/register-tenant" element={<SystemLayout title="Management" icon={BarChart3} color="#2563eb" menuItems={ownerMenu} role="owner" onLogout={handleLogout}><RegisterTenant /></SystemLayout>} />
-          <Route path="/owner/tenants" element={<SystemLayout title="Management" icon={BarChart3} color="#2563eb" menuItems={ownerMenu} role="owner" onLogout={handleLogout}><Tenants /></SystemLayout>} />
-          <Route path="/owner/finance" element={<SystemLayout title="Management" icon={BarChart3} color="#2563eb" menuItems={ownerMenu} role="owner" onLogout={handleLogout}><Finance /></SystemLayout>} />
-          <Route path="/owner/settings" element={<SystemLayout title="Management" icon={BarChart3} color="#2563eb" menuItems={ownerMenu} role="owner" onLogout={handleLogout}><Placeholder title="ตั้งค่าระบบ" icon={Settings} color="#2563eb" /></SystemLayout>} />
+      <Routes>
+        {/* 🚀 First Guard: If not logged in, show LOGIN */}
+        {!user ? (
+            <Route path="*" element={<Login onLogin={handleLogin} />} />
+        ) : (
+            <>
+                <Route path="/" element={<Portal onLogout={handleLogout} onLogin={handleLogin} />} />
+                
+                {/* Dev Routes */}
+                <Route path="/dev" element={wrapLayout('System Integrity Dashboard', devMenu, <DevDashboard />)} />
+                <Route path="/dev/dormitories" element={wrapLayout('Cloud Dormitory Management', devMenu, <DormitoryManagement />)} />
+                <Route path="/dev/users" element={wrapLayout('System Identity Database', devMenu, <UserManagement />)} />
+                <Route path="/dev/logs" element={wrapLayout('Security & Audit Logs', devMenu, <AuditLogs />)} />
 
-          {/* STAFF ROUTES */}
-          <Route path="/staff" element={<SystemLayout title="Staff Portal" icon={Briefcase} color="#2563eb" menuItems={staffMenu} role="staff" onLogout={handleLogout}><StaffDashboard /></SystemLayout>} />
-          <Route path="/staff/register-tenant" element={<SystemLayout title="Staff Portal" icon={Briefcase} color="#2563eb" menuItems={staffMenu} role="staff" onLogout={handleLogout}><RegisterTenant /></SystemLayout>} />
-          <Route path="/staff/meters" element={<SystemLayout title="Staff Portal" icon={Briefcase} color="#2563eb" menuItems={staffMenu} role="staff" onLogout={handleLogout}><Meters /></SystemLayout>} />
-          <Route path="/staff/alerts" element={<SystemLayout title="Staff Portal" icon={Briefcase} color="#2563eb" menuItems={staffMenu} role="staff" onLogout={handleLogout}><Placeholder title="การแจ้งเตือน" icon={MessageSquare} color="#2563eb" /></SystemLayout>} />
+                {/* Owner Routes (Refactored) */}
+                <Route path="/owner" element={wrapLayout('สรุปภาพรวมหอพัก', ownerMenu, <OwnerDashboard />)} />
+                <Route path="/owner/access-rights" element={wrapLayout('สิทธิ์การเข้าถึงเจ้าหน้าที่', ownerMenu, <OwnerAccessRights />)} />
+                <Route path="/owner/rooms" element={wrapLayout('แผนผังห้องพักและอาคาร', ownerMenu, <OwnerRoomManagement />)} />
+                <Route path="/owner/register-tenant" element={wrapLayout('ลงทะเบียนผู้เช่ารายใหม่', ownerMenu, <OwnerRegisterTenant />)} />
+                <Route path="/owner/tenants" element={wrapLayout('จัดการผู้เช่าและสัญญา', ownerMenu, <OwnerTenantManagement />)} />
 
-          {/* MEMBER ROUTES */}
-          <Route path="/member" element={<SystemLayout title="Resident Space" icon={UserIcon} color="#2563eb" menuItems={memberMenu} role="member" onLogout={handleLogout}><MemberDashboard /></SystemLayout>} />
-          <Route path="/member/payment" element={<SystemLayout title="Resident Space" icon={UserIcon} color="#2563eb" menuItems={memberMenu} role="member" onLogout={handleLogout}><MemberBilling /></SystemLayout>} />
-          <Route path="/member/repairs" element={<SystemLayout title="Resident Space" icon={UserIcon} color="#2563eb" menuItems={memberMenu} role="member" onLogout={handleLogout}><MemberRepairs /></SystemLayout>} />
-
-          {/* DEV ROUTES */}
-          <Route path="/dev" element={<SystemLayout title="Dev Console" icon={Terminal} color="#6366f1" menuItems={devMenu} role="dev" onLogout={handleLogout}><DevDashboard /></SystemLayout>} />
-          <Route path="/dev/database" element={<SystemLayout title="Dev Console" icon={Terminal} color="#6366f1" menuItems={devMenu} role="dev" onLogout={handleLogout}><Placeholder title="DB Explorer" icon={Database} color="#6366f1" /></SystemLayout>} />
-          <Route path="/dev/logs" element={<SystemLayout title="Dev Console" icon={Terminal} color="#6366f1" menuItems={devMenu} role="dev" onLogout={handleLogout}><Placeholder title="System Logs" icon={ShieldCheck} color="#6366f1" /></SystemLayout>} />
-
-          <Route path="*" element={<Navigate to="/" />} />
-        </Routes>
-      </AntdApp>
+                <Route path="*" element={<Navigate to="/" />} />
+            </>
+        )}
+      </Routes>
     </ConfigProvider>
   )
 }

@@ -12,7 +12,7 @@ const Finance: React.FC = () => (
     <Row gutter={[24, 24]}>
       <Col xs={24} md={12}>
         <Card
-          bordered={false}
+          variant="borderless"
           style={{
             background: "linear-gradient(135deg, #2563eb 0%, #1e40af 100%)",
             color: "white",
@@ -28,7 +28,7 @@ const Finance: React.FC = () => (
             }
             value={245600}
             prefix="฿"
-            valueStyle={{ color: "white", fontSize: 36, fontWeight: 800 }}
+            styles={{ content: { color: "white", fontSize: 36, fontWeight: 800 } }}
           />
           <div
             style={{
@@ -50,12 +50,12 @@ const Finance: React.FC = () => (
       <Col xs={24} md={12}>
         <Card
           title={
-            <Space>
+            <Space orientation="horizontal">
               <Wallet size={18} style={{ color: "#2563eb" }} /> รายจ่ายคงค้าง
               (Maintenance)
             </Space>
           }
-          bordered={false}
+          variant="borderless"
           style={{ borderRadius: 12 }}
         >
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>

@@ -20,7 +20,7 @@ const Tenants: React.FC = () => {
        title: 'ห้อง', 
        dataIndex: 'room', 
        key: 'room', 
-       render: (text: string) => <Tag color="blue" bordered={false}>ROOM {text}</Tag> 
+       render: (text: string) => <Tag color="blue" variant="filled">ROOM {text}</Tag> 
     },
     { title: 'เบอร์โทร', dataIndex: 'phone', key: 'phone' },
     { 
@@ -28,7 +28,7 @@ const Tenants: React.FC = () => {
        dataIndex: 'status', 
        key: 'status',
        render: (status: string) => (
-         <Tag color={status === 'ปกติ' ? 'success' : 'error'} bordered={false}>{status}</Tag>
+         <Tag color={status === 'ปกติ' ? 'success' : 'error'} variant="filled">{status}</Tag>
        )
     },
     { 
@@ -44,9 +44,9 @@ const Tenants: React.FC = () => {
   return (
     <Card 
         className="animate-fade-in"
-        title={<Space><Users size={20} style={{ color: '#2563eb' }} /> ฐานข้อมูลลูกบ้านปัจจุบัน</Space>}
+        title={<Space orientation="horizontal"><Users size={20} style={{ color: '#2563eb' }} /> ฐานข้อมูลลูกบ้านปัจจุบัน</Space>}
         extra={<Input prefix={<Search size={14} />} placeholder="ค้นหาลูกบ้าน..." style={{ width: 220, borderRadius: 8 }} />}
-        bordered={false}
+        variant="borderless"
         style={{ borderRadius: 12 }}
     >
       <Table 

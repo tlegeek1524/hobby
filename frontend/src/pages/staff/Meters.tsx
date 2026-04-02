@@ -39,7 +39,7 @@ const Meters: React.FC = () => {
       dataIndex: 'elec_prev', 
       key: 'elec', 
       render: (prev: number, record: MeterRecord) => (
-        <Space direction="vertical" style={{ width: '100%' }}>
+        <Space orientation="vertical" style={{ width: '100%' }}>
            <Text type="secondary" style={{ fontSize: 11 }}>ครั้งที่แล้ว: {prev}</Text>
            <Input 
              placeholder="ระบุเลขปัจจุบัน" 
@@ -56,7 +56,7 @@ const Meters: React.FC = () => {
       dataIndex: 'water_prev', 
       key: 'water', 
       render: (prev: number, record: MeterRecord) => (
-        <Space direction="vertical" style={{ width: '100%' }}>
+        <Space orientation="vertical" style={{ width: '100%' }}>
            <Text type="secondary" style={{ fontSize: 11 }}>ครั้งที่แล้ว: {prev}</Text>
            <Input 
              placeholder="ระบุเลขปัจจุบัน" 
@@ -100,12 +100,12 @@ const Meters: React.FC = () => {
         />
       )}
 
-      <Card bordered={false} style={{ borderRadius: 12 }}>
+      <Card variant="borderless" style={{ borderRadius: 12 }}>
         <Table columns={columns} dataSource={dataSource} pagination={false} style={{ background: 'transparent' }} />
       </Card>
 
-      <Card bordered={false} style={{ background: '#f1f5f9', borderRadius: 12, textAlign: 'center', border: '1px solid #e2e8f0' }}>
-         <Space direction="vertical" align="center">
+      <Card variant="borderless" style={{ background: '#f1f5f9', borderRadius: 12, textAlign: 'center', border: '1px solid #e2e8f0' }}>
+         <Space orientation="vertical" align="center">
             <CheckCircleOutlined style={{ color: '#16a34a', fontSize: 32 }} />
             <Text strong>อัปเกรดความรวดเร็วด้วย Scan Meter QR</Text>
             <Text type="secondary" style={{ fontSize: 13 }}>ในรอบถัดไป ช่างสามารถใช้มือถือสแกน QR Code หน้าห้องเพื่อดึงตัวเลขมิเตอร์อัตโนมัติได้ทันที</Text>
